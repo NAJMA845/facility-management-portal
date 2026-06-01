@@ -230,3 +230,7 @@ Technician 2: email: tech2@example.com — password: techpass2
 Technician 3: email: tech3@example.com — password: techpass3
 Test user: email: testuser@example.com — password: testpass
 Najma845dev
+
+Vercel Deployment Link
+Production deployment: https:/facility-portal-k3d8ax1xu-najuma-s-projects1.vercel.app
+Aliased URL: https://facility-portal-five.vercel.app
