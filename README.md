@@ -17,11 +17,12 @@ npm install
 
 2. Environment
 
-Create a `.env` file in `backend/` (a sample `.env` is already included) and set:
+Copy `backend/.env.example` to `backend/.env` and fill in your values.
 
 ```
 PORT=5000
 JWT_SECRET=your_secret_here
+DATABASE_URL=postgresql://user:password@host:5432/facility_portal
 
 # Optional: contact confirmation email
 SMTP_HOST=smtp.example.com
@@ -31,6 +32,8 @@ SMTP_PASS=your_smtp_password
 CONTACT_FROM_EMAIL=no-reply@facilitypro.com
 CONTACT_NOTIFICATION_EMAIL=support@facilitypro.com
 ```
+
+For Vercel deployment, set the same values in the Vercel dashboard under Project Settings > Environment Variables. Do not commit your local `backend/.env` file to git.
 
 3. Run the server
 
@@ -65,6 +68,17 @@ curl -H "Authorization: Bearer <token>" http://localhost:5000/api/workorders
 5. Seed data
 
 On first run the backend seeds sample users, assets, work orders, and tenant requests into a JSON file at `backend/data/db.json`.
+
+On Vercel, the app reads the bundled seed snapshot at startup because the local JSON file is not shared with the deployed runtime. If you want live shared persistence between local and deployed environments, configure `DATABASE_URL` and use PostgreSQL.
+
+To load the JSON seed into Postgres:
+
+```powershell
+cd backend
+npm run seed:postgres
+```
+
+Run that after setting `DATABASE_URL` in your local `.env` and in Vercel.
 
 ## Frontend
 
@@ -215,3 +229,4 @@ Technician 1: email: tech1@example.com — password: techpass1
 Technician 2: email: tech2@example.com — password: techpass2
 Technician 3: email: tech3@example.com — password: techpass3
 Test user: email: testuser@example.com — password: testpass
+Najma845dev
