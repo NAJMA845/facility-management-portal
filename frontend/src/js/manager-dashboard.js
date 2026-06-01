@@ -19,7 +19,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     (async function loadManagerData() {
         try {
-            const canReadUsers = ['admin', 'super-admin', 'manager'].includes((currentUser && currentUser.role) || '');
+            let activeUser = currentUser;
+            if (!activeUser && window.api && window.api.getCurrentUser) {
+                try {
+                    activeUser = await window.api.getCurrentUser();
+                    if (activeUser) localStorage.setItem('user', JSON.stringify(activeUser));
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const canReadUsers = ['admin', 'super-admin', 'manager'].includes((activeUser && activeUser.role) || '');
             const [summary, workOrders, users, assets] = await Promise.all([
                 window.api.getSummary().catch(() => ({})),
                 window.api.getWorkOrders().catch(() => []),

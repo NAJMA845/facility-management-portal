@@ -52,7 +52,20 @@ async function init() {
     await loadUsers();
     
     const addBtn = document.getElementById('addWorkOrderBtn');
-    const canDeleteWorkOrders = ['admin', 'super-admin'].includes(currentUserRole);
+
+    // Ensure we have the current user (in case `localStorage.user` was not set)
+    let activeUser = (window.authGuard && window.authGuard.getUser && window.authGuard.getUser()) || null;
+    if (!activeUser && window.api && window.api.getCurrentUser) {
+        try {
+            activeUser = await window.api.getCurrentUser();
+            if (activeUser) localStorage.setItem('user', JSON.stringify(activeUser));
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    const activeRole = activeUser ? activeUser.role : currentUserRole;
+    const canDeleteWorkOrders = ['admin', 'super-admin'].includes(activeRole);
     if (addBtn) {
         addBtn.style.display = isTechnician() ? 'none' : '';
         addBtn.addEventListener('click', () => openModal());
@@ -170,7 +183,12 @@ function renderTable(workOrders) {
         return;
     }
     
-    const canDelete = window.__canDeleteWorkOrders;
+    let canDelete = window.__canDeleteWorkOrders;
+    if (typeof canDelete === 'undefined' || canDelete === null) {
+        const user = (window.authGuard && window.authGuard.getUser && window.authGuard.getUser()) || null;
+        canDelete = user ? ['admin', 'super-admin'].includes(user.role) : false;
+        window.__canDeleteWorkOrders = canDelete;
+    }
     tbody.innerHTML = workOrders.map((wo) => createWorkOrderRow(wo, {
         canEdit: true,
         canDelete: !!canDelete,
