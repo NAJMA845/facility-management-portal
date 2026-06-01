@@ -5,13 +5,17 @@ function canManageUsers(role) {
   return role === 'super-admin' || role === 'admin';
 }
 
+function canReadUsers(role) {
+  return role === 'super-admin' || role === 'admin' || role === 'manager';
+}
+
 function sanitizeUser(user) {
   const { password, ...safe } = user;
   return safe;
 }
 
 exports.getAll = async (req, res) => {
-  if (!canManageUsers(req.user.role)) {
+  if (!canReadUsers(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 

@@ -207,12 +207,11 @@ Available dashboards:
 The frontend uses a consistent blue/grey dashboard theme matching the wireframe style.
 
 
-Credentials (seeded for testing)
-
+Credentials 
+Super Admin: email :superadmin@example.com / superpass.
 Admin: email: admin@example.com — password: adminpass
 Manager: email: manager@example.com — password: managerpass
 Technician 1: email: tech1@example.com — password: techpass1
 Technician 2: email: tech2@example.com — password: techpass2
 Technician 3: email: tech3@example.com — password: techpass3
 Test user: email: testuser@example.com — password: testpass
-superadmin@example.com / superpass.

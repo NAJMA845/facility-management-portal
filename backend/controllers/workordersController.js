@@ -60,15 +60,22 @@ exports.update = async (req, res) => {
   const idx = db.data.work_orders.findIndex(w => String(w.id) === String(id));
   if (idx === -1) return res.status(404).json({ error: 'Not found' });
   const wo = db.data.work_orders[idx];
-
   if (canEditAssignedWorkOrder(req.user.role, wo, req.user.id)) {
     const { status, remarks, completion_details } = req.body;
+    const newStatus = status ?? wo.status;
     const updated = {
       ...wo,
-      status: status ?? wo.status,
+      status: newStatus,
       remarks: remarks ?? wo.remarks ?? '',
       completion_details: completion_details ?? wo.completion_details ?? ''
     };
+
+    if (newStatus === 'Completed' && !wo.completed_at) {
+      updated.completed_at = new Date().toISOString();
+    } else if (newStatus !== 'Completed') {
+      updated.completed_at = wo.completed_at ?? null;
+    }
+
     db.data.work_orders[idx] = updated;
     await db.write();
     return res.json({ workOrder: updated });
@@ -79,7 +86,27 @@ exports.update = async (req, res) => {
   }
 
   const { title, description, priority, status, assigned_to, remarks, completion_details, completed_at } = req.body;
-  const updated = { ...wo, title: title ?? wo.title, description: description ?? wo.description, priority: priority ?? wo.priority, status: status ?? wo.status, assigned_to: assigned_to ?? wo.assigned_to, remarks: remarks ?? wo.remarks ?? '', completion_details: completion_details ?? wo.completion_details ?? '', completed_at: completed_at ?? wo.completed_at };
+  const newStatus = status ?? wo.status;
+  const updated = {
+    ...wo,
+    title: title ?? wo.title,
+    description: description ?? wo.description,
+    priority: priority ?? wo.priority,
+    status: newStatus,
+    assigned_to: assigned_to ?? wo.assigned_to,
+    remarks: remarks ?? wo.remarks ?? '',
+    completion_details: completion_details ?? wo.completion_details ?? '',
+    completed_at: completed_at ?? wo.completed_at ?? null
+  };
+
+  if (newStatus === 'Completed' && !updated.completed_at) {
+    updated.completed_at = new Date().toISOString();
+  }
+
+  if (newStatus !== 'Completed') {
+    updated.completed_at = updated.completed_at ?? null;
+  }
+
   db.data.work_orders[idx] = updated;
   await db.write();
   res.json({ workOrder: updated });

@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     (async function loadManagerData() {
         try {
-            const canReadUsers = ['admin', 'super-admin'].includes((currentUser && currentUser.role) || '');
+            const canReadUsers = ['admin', 'super-admin', 'manager'].includes((currentUser && currentUser.role) || '');
             const [summary, workOrders, users, assets] = await Promise.all([
                 window.api.getSummary().catch(() => ({})),
                 window.api.getWorkOrders().catch(() => []),
@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dayKeys = days.map((d) => dateKey(d));
                 const doneByDay = list.reduce((acc, item) => {
                     if (item.status !== 'Completed') return acc;
-                    const key = dateKey(item.created_at || Date.now());
+                    const key = dateKey(item.completed_at || item.updated_at || item.created_at || Date.now());
                     acc[key] = (acc[key] || 0) + 1;
                     return acc;
                 }, {});
